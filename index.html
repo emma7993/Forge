@@ -949,9 +949,10 @@ function vAjustes(){
    <div class="sec">Nivel</div><button class="card" id="edit2"><span><h3>${TIERN[tierAll()]}</h3><small>${lvTxt()}. Se ajusta solo con tu retroalimentación.</small></span><span class="pill">Cambiar</span></button>
    <div class="sec">Tus datos</div><p class="note" style="margin-top:0">Se guardan solo en este celular. Haz un respaldo si vas a cambiar de teléfono.</p>
    <button class="ghost wide" id="exp">Copiar respaldo</button><button class="ghost wide" id="imp">Restaurar respaldo</button><button class="ghost wide" id="reset">Borrar todos mis datos</button>
-   <div class="sec">Pruebas</div><button class="ghost wide" id="revOpen">Revisor de ejercicios 3D</button>`;
+   <div class="sec">Pruebas</div><button class="ghost wide" id="revOpen">Revisor de ejercicios 3D</button><p class="note" style="text-align:center">Versión ${APPV}</p>`;
 }
 // ===== Revisor de ejercicios (pruebas): ver cada animación, cuadro por cuadro, desde cualquier ángulo y anotar problemas =====
+const APPV='2026.12.01';
 const REVK='forge_revisor';let REV=null;
 const toast=t=>{const b=$('#rvCopy');if(!b)return;const o=b.textContent;b.textContent=t;setTimeout(()=>{if(b.isConnected)b.textContent=o},2200)};
 function revisor(){
