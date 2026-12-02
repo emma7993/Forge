@@ -1,0 +1,14 @@
+# Netlify publica la raíz del repositorio tal cual (sitio estático, sin compilación)
+[build]
+  publish = "."
+  command = ""
+
+# El service worker y el index siempre se revisan para que la app se actualice sola
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"
