@@ -949,10 +949,11 @@ function vAjustes(){
    <div class="sec">Nivel</div><button class="card" id="edit2"><span><h3>${TIERN[tierAll()]}</h3><small>${lvTxt()}. Se ajusta solo con tu retroalimentación.</small></span><span class="pill">Cambiar</span></button>
    <div class="sec">Tus datos</div><p class="note" style="margin-top:0">Se guardan solo en este celular. Haz un respaldo si vas a cambiar de teléfono.</p>
    <button class="ghost wide" id="exp">Copiar respaldo</button><button class="ghost wide" id="imp">Restaurar respaldo</button><button class="ghost wide" id="reset">Borrar todos mis datos</button>
+   <div class="sec">Respaldo</div><button class="ghost wide" id="expD">Copiar respaldo de mis datos</button><button class="ghost wide" id="impD" style="margin-top:8px">Restaurar desde un respaldo</button><p class="note">Sirve para pasar tu racha, historial y nivel a otro celular o a otra dirección de la app.</p>
    <div class="sec">Pruebas</div><button class="ghost wide" id="revOpen">Revisor de ejercicios 3D</button><p class="note" style="text-align:center">Versión ${APPV}</p>`;
 }
 // ===== Revisor de ejercicios (pruebas): ver cada animación, cuadro por cuadro, desde cualquier ángulo y anotar problemas =====
-const APPV='2026.12.01';
+const APPV='2026.12.03';
 const REVK='forge_revisor';let REV=null;
 const toast=t=>{const b=$('#rvCopy');if(!b)return;const o=b.textContent;b.textContent=t;setTimeout(()=>{if(b.isConnected)b.textContent=o},2200)};
 function revisor(){
@@ -1016,6 +1017,15 @@ function go(v){
     $('#edit').onclick=$('#edit2').onclick=()=>onboarding(true);
     $('#exp').onclick=async()=>{const txt=JSON.stringify({prof,hist});try{await navigator.clipboard.writeText(txt);ask('Respaldo copiado','Pégalo en una nota o mándatelo por correo. Para restaurarlo, usa "Restaurar respaldo".','Listo',()=>{},true)}catch(e){ask('Copia este texto','<textarea rows="5" readonly>'+txt.replace(/</g,'&lt;')+'</textarea>','Listo',()=>{},true)}};
     $('#imp').onclick=()=>ask('Restaurar respaldo','Pega aquí el texto de tu respaldo. Reemplaza los datos actuales.<textarea id="bk" rows="5"></textarea>','Restaurar',()=>{try{const o=JSON.parse($('#bk').value);if(o.prof&&Array.isArray(o.hist)){prof=o.prof;hist=o.hist;save();go('hoy')}}catch(e){}});
+    // Respaldo: todo lo guardado en este dispositivo en un solo texto para copiar y pegar
+    const KEYS=['forja_prof','forja_hist','forge_revisor'];
+    $('#expD').onclick=()=>{const d={};KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!=null)d[k]=v});const txt='FORGE1:'+btoa(unescape(encodeURIComponent(JSON.stringify(d))));
+      const ok=()=>ask('Respaldo copiado','Pégalo en tus Notas o mándatelo por mensaje. En la app nueva entra a Avisos → Restaurar desde un respaldo.','Entendido',()=>{},true);
+      (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(ok).catch(()=>{window.prompt('Copia este respaldo:',txt)})};
+    $('#impD').onclick=()=>{const t=(window.prompt('Pega aquí tu respaldo de Forge:')||'').trim();if(!t)return;
+      try{if(!t.startsWith('FORGE1:'))throw 0;const d=JSON.parse(decodeURIComponent(escape(atob(t.slice(7)))));if(!d.forja_prof)throw 0;
+        ask('¿Restaurar respaldo?','Se reemplazan los datos de este dispositivo por los del respaldo.','Restaurar',()=>{KEYS.forEach(k=>{if(d[k]!=null)localStorage.setItem(k,d[k])});location.reload()})}
+      catch(e){ask('Respaldo no válido','Revisa que hayas copiado el texto completo, empieza con FORGE1:','Entendido',()=>{},true)}};
     $('#reset').onclick=()=>ask('¿Borrar todo?','Se eliminan tu plan, racha, historial e insignias de este celular. No se puede deshacer.','Borrar',()=>{hist=[];prof=null;try{localStorage.removeItem('forja_prof');localStorage.removeItem('forja_hist')}catch(e){}go()});
   }
 }
